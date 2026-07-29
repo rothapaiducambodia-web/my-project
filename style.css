@@ -1,281 +1,81 @@
-@import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap');
+// Sample Products Data
+const products = [
+    { id: 1, name: "ស្បែកជើង Sneaker Nike", category: "shoes", price: 45.00, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400" },
+    { id: 2, name: "អាវយឺតដៃខ្លី (T-Shirt)", category: "clothes", price: 12.50, image: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=400" },
+    { id: 3, name: "ស្បែកជើងរត់ Adidas", category: "shoes", price: 55.00, image: "https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=400" },
+    { id: 4, name: "ខោជើងវែង Jeans", category: "clothes", price: 25.00, image: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=400" }
+];
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Kantumruy Pro', 'Segoe UI', sans-serif;
+let cart = [];
+
+// Display Products
+function renderProducts(items) {
+    const grid = document.getElementById('productGrid');
+    if(!grid) return;
+    
+    grid.innerHTML = items.map(p => `
+        <div class="product-card">
+            <img src="${p.image}" alt="${p.name}">
+            <h3>${p.name}</h3>
+            <div class="price">$${p.price.toFixed(2)}</div>
+            <button class="add-btn" onclick="addToCart(${p.id})">ដាក់ចូលកន្ត្រក</button>
+        </div>
+    `).join('');
 }
 
-body {
-    background-color: #f8fafc;
-    color: #1e293b;
-    line-height: 1.6;
+// Initial Render
+renderProducts(products);
+
+// Filter Products
+function filterProducts(category) {
+    if (category === 'all') {
+        renderProducts(products);
+    } else {
+        const filtered = products.filter(p => p.category === category);
+        renderProducts(filtered);
+    }
 }
 
-/* --- Header --- */
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 8%;
-    background: #0f172a;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    position: sticky;
-    top: 0;
-    z-index: 1000;
+// Add to Cart Function
+function addToCart(id) {
+    const product = products.find(p => p.id === id);
+    if (product) {
+        cart.push(product);
+        updateCartCount();
+    }
 }
 
-.logo h2 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #ffffff;
+// Update Cart Count
+function updateCartCount() {
+    const cartCountElement = document.getElementById('cartCount');
+    if (cartCountElement) {
+        cartCountElement.textContent = cart.length;
+    }
 }
 
-.logo span {
-    color: #38bdf8;
+// Toggle Cart Drawer
+function toggleCart() {
+    const cartPanel = document.getElementById('cartPanel');
+    if (cartPanel) {
+        cartPanel.classList.toggle('open');
+    }
 }
 
-.search-bar input {
-    width: 300px;
-    padding: 10px 18px;
-    border-radius: 25px;
-    border: 1px solid #334155;
-    background-color: #1e293b;
-    color: #fff;
-    outline: none;
-    font-size: 0.9rem;
-    transition: 0.3s;
+// Checkout via Telegram
+function checkout() {
+    if (cart.length === 0) {
+        alert("សូមជ្រើសរើសទំនិញយ៉ាងហោចណាស់ ១ ចូលកន្ត្រក!");
+        return;
+    }
+
+    let message = "ជម្រាបសួរ! ខ្ញុំចង់កុម្ម៉ង់ទិញ៖\n\n";
+    cart.forEach((item, i) => {
+        message += `${i + 1}. ${item.name} - $${item.price.toFixed(2)}\n`;
+    });
+
+    const total = cart.reduce((sum, item) => sum + item.price, 0);
+    message += `\n--------------------\nតម្លៃសរុប៖ $${total.toFixed(2)}`;
+
+    const telegramUsername = "Rotha1_2";
+    window.open(`https://t.me/${telegramUsername}?text=${encodeURIComponent(message)}`, '_blank');
 }
-
-.search-bar input:focus {
-    border-color: #38bdf8;
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
-}
-
-.cart-icon {
-    position: relative;
-    font-size: 1.4rem;
-    color: #fff;
-    cursor: pointer;
-    background: #1e293b;
-    padding: 10px 14px;
-    border-radius: 50%;
-    transition: 0.3s;
-}
-
-.cart-icon:hover {
-    background: #334155;
-    color: #38bdf8;
-}
-
-#cartCount {
-    position: absolute;
-    top: -5px;
-    right: -5px;
-    background: #ef4444;
-    color: white;
-    font-size: 0.75rem;
-    font-weight: bold;
-    padding: 2px 7px;
-    border-radius: 50%;
-    border: 2px solid #0f172a;
-}
-
-/* --- Hero Banner --- */
-.banner {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    color: white;
-    text-align: center;
-    padding: 50px 20px;
-    margin-bottom: 30px;
-}
-
-.banner h1 {
-    font-size: 2rem;
-    font-weight: 700;
-    margin-bottom: 8px;
-}
-
-.banner p {
-    font-size: 1rem;
-    opacity: 0.9;
-}
-
-/* --- Categories --- */
-.categories {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    margin-bottom: 35px;
-}
-
-.cat-btn {
-    padding: 10px 24px;
-    border: 1px solid #e2e8f0;
-    border-radius: 30px;
-    background: #ffffff;
-    color: #64748b;
-    font-weight: 600;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.cat-btn.active, .cat-btn:hover {
-    background: #2563eb;
-    color: white;
-    border-color: #2563eb;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-}
-
-/* --- Product Grid --- */
-.product-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 25px;
-    padding: 0 8% 50px;
-    max-width: 1300px;
-    margin: 0 auto;
-}
-
-.product-card {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 16px;
-    text-align: center;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-    border: 1px solid #f1f5f9;
-    transition: all 0.3s ease;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-.product-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
-}
-
-.product-card img {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-    object-position: center;
-    border-radius: 12px;
-    margin-bottom: 12px;
-    background-color: #f1f5f9;
-}
-
-.product-card h3 {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #0f172a;
-    margin-bottom: 8px;
-}
-
-.price {
-    color: #059669;
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin-bottom: 12px;
-}
-
-.add-btn {
-    background: #2563eb;
-    color: white;
-    border: none;
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    width: 100%;
-    transition: 0.2s;
-}
-
-.add-btn:hover {
-    background: #1d4ed8;
-}
-
-/* --- Cart Drawer Panel --- */
-.cart-panel {
-    position: fixed;
-    top: 0;
-    right: -380px;
-    width: 350px;
-    height: 100%;
-    background: white;
-    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.15);
-    transition: all 0.3s ease-in-out;
-    z-index: 2000;
-    padding: 25px;
-    display: flex;
-    flex-direction: column;
-}
-
-.cart-panel.open {
-    right: 0;
-}
-
-.cart-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px solid #f1f5f9;
-    padding-bottom: 15px;
-}
-
-.cart-header h3 {
-    font-size: 1.1rem;
-    color: #0f172a;
-}
-
-.close-cart {
-    font-size: 1.8rem;
-    color: #64748b;
-    cursor: pointer;
-}
-
-.close-cart:hover { color: #0f172a; }
-
-.cart-items {
-    flex: 1;
-    overflow-y: auto;
-    margin: 20px 0;
-}
-
-.cart-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px solid #f1f5f9;
-}
-
-.cart-footer {
-    border-top: 2px solid #f1f5f9;
-    padding-top: 15px;
-}
-
-.cart-footer h4 {
-    display: flex;
-    justify-content: space-between;
-    font-size: 1.1rem;
-    margin-bottom: 15px;
-}
-
-.checkout-btn {
-    width: 100%;
-    padding: 14px;
-    background: #0088cc;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.checkout-btn:hover { background: #0077b5; }
