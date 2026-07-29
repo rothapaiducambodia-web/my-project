@@ -29,12 +29,14 @@
         <p>ស្តុកថ្មីសម្រាប់ខោអាវ និងស្បែកជើងទាន់សម័យ</p>
     </section>
 
+   
     <!-- Category Filters -->
-    <div class="categories">
-        <button class="cat-btn active" onclick="filterProducts('all')">ទាំងអស់</button>
-        <button class="cat-btn" onclick="filterProducts('shoes')">ស្បែកជើង</button>
-        <button class="cat-btn" onclick="filterProducts('clothes')">ខោអាវ</button>
-    </div>
+<div class="categories">
+    <button class="cat-btn active" onclick="filterProducts('all', this)">ទាំងអស់</button>
+    <button class="cat-btn" onclick="filterProducts('laptop', this)">💻 កុំព្យូទ័រ Laptop</button>
+    <button class="cat-btn" onclick="filterProducts('shoes', this)">👟 ស្បែកជើង</button>
+    <button class="cat-btn" onclick="filterProducts('clothes', this)">👕 ខោអាវ</button>
+</div>
 
     <!-- Product Grid -->
     <main class="product-grid" id="productContainer">
