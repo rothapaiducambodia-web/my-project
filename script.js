@@ -89,7 +89,9 @@ function checkout() {
     const total = document.getElementById('totalPrice').textContent;
     message += `\nតម្លៃសរុប៖ $${total}`;
     
-    // ដាក់ Telegram Username ឬ Phone Number របស់អ្នកនៅទីនេះ
-    const telegramUsername = "your_telegram_username"; 
+​​​
+// ដាក់ Telegram Username របស់អ្នកនៅទីនេះ (មិនបាច់ដាក់សញ្ញា @ ទេ)
+    const telegramUsername = "Rotha1_2"; 
     window.open(`https://t.me/${telegramUsername}?text=${encodeURIComponent(message)}`, '_blank');
+    
 }
